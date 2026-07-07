@@ -1,0 +1,10 @@
+# Normalize line endings: text files stored as LF in the repo, regardless of OS.
+* text=auto eol=lf
+
+# Binary / generated assets — never touch line endings.
+*.parquet binary
+*.joblib binary
+*.gz binary
+*.png binary
+*.whl binary
+uv.lock -text

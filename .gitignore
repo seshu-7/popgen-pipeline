@@ -1,0 +1,41 @@
+# Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Data: large downloads and derived artifacts are never committed.
+# Only data/fixtures/ (tiny, license-clean) is tracked.
+data/raw/
+data/processed/
+data/artifacts/
+data/fixture_run/
+data/benchmarks/
+!data/fixtures/
+!data/.gitkeep
+
+# Build output
+dist/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.dask-worker-space/
+
+# Snakemake
+.snakemake/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
