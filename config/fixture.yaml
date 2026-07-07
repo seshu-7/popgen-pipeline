@@ -1,0 +1,44 @@
+# Fixture config: drives the whole pipeline on the tiny committed fixture with
+# NO network access. Used by `make run-fixture` and as the basis for tests.
+# Because raw_dir already contains toy.vcf.gz + toy.panel, the download step is a
+# no-op (the `url` fields below are therefore unused placeholders).
+
+seed: 42
+
+paths:
+  raw_dir: data/fixtures          # fixture files already live here -> no download
+  processed_dir: data/fixture_run/processed
+  artifacts_dir: data/fixture_run/artifacts
+  fixtures_dir: data/fixtures
+
+data:
+  genome_build: GRCh37
+  release: "synthetic"
+  panel_url: "https://example.invalid/toy.panel"     # unused: file present in raw_dir
+  panel_filename: toy.panel
+  regions:
+    - chrom: "22"
+      url: "https://example.invalid/toy.vcf.gz"        # unused: file present in raw_dir
+      filename: toy.vcf.gz
+      start: 1
+      end: 300000000
+  max_variants: 100000
+
+process:
+  chunk_size: 100                 # small -> several parquet parts (exercises partitioning)
+  maf_threshold: 0.05
+  max_missingness: 0.05
+
+analyze:
+  n_components: 10
+  test_size: 0.25
+  classifier:
+    C: 1.0
+    max_iter: 3000
+
+serve:
+  host: 127.0.0.1
+  port: 8000
+
+compute:
+  n_workers: 2
