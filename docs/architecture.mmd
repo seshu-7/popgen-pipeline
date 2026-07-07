@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph SRC["Sources (pinned in config)"]
+        A["1000G VCFs · chr 1,6,8,14,22<br/>bgzipped · streamed"]
+        P["sample panel TSV<br/>sample → super_pop"]
+    end
+
+    A --> I["ingest<br/>stdlib VCF parser<br/>dosage ∈ {-1,0,1,2}"]
+    P --> I
+    I --> G[("chunked Parquet<br/>genotype parts")]
+    G --> V["validate<br/>Pandera schemas<br/>+ failure tests"]
+    V --> PR["process · Dask<br/>per-variant stats<br/>MAF / missingness filter<br/>out-of-core scan"]
+    PR --> M[("feature matrix<br/>samples × SNPs")]
+    M --> AN["analyze<br/>StandardScaler → PCA → LogReg<br/>seeded · held-out metrics"]
+    AN --> ART[("model.joblib<br/>metrics.json<br/>pca_coords")]
+    ART --> S["serve · FastAPI<br/>/predict · /metadata<br/>PCA dashboard"]
+
+    subgraph SPINE["Reproducibility spine"]
+        C["config.yaml<br/>single source of truth"]
+        L["uv.lock"]
+        CI["GitHub Actions<br/>ruff · mypy · pytest"]
+        DK["Dockerfile"]
+    end
+
+    C -. drives .-> I
+    C -. drives .-> V
+    C -. drives .-> PR
+    C -. drives .-> AN
+    C -. drives .-> S
+
+    %% Orchestration: the Snakemake DAG runs ingest → validate → process → analyze
+    %% by shelling out to the same `popgen` CLI subcommands.
