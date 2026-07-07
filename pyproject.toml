@@ -55,8 +55,8 @@ orchestration = [
 popgen = "popgen.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/seshadri-kamini/popgen-pipeline"
-Repository = "https://github.com/seshadri-kamini/popgen-pipeline"
+Homepage = "https://github.com/seshu-7/popgen-pipeline"
+Repository = "https://github.com/seshu-7/popgen-pipeline"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/popgen"]

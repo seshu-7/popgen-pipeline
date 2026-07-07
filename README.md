@@ -6,7 +6,7 @@ their genotypes alone. The pipeline pulls variant data straight from the public
 runs PCA plus a classifier, and serves the model behind a small FastAPI app. One
 config file drives the whole thing and one command reproduces it.
 
-[![CI](https://github.com/seshadri-kamini/popgen-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/seshadri-kamini/popgen-pipeline/actions/workflows/ci.yml)
+[![CI](https://github.com/seshu-7/popgen-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/seshu-7/popgen-pipeline/actions/workflows/ci.yml)
 ![coverage](https://img.shields.io/badge/coverage-90%25-brightgreen)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
@@ -17,8 +17,6 @@ data is real (1000 Genomes Phase 3, GRCh37), the VCF parsing deals with the mess
 bits, and the accuracy numbers are what they are rather than what looks good in a
 README.
 
-> Clone/badge URLs use the slug `seshadri-kamini/popgen-pipeline`; change it to your own.
-
 ## Reproduce it
 
 You need Python 3.11+, [uv](https://docs.astral.sh/uv/) (`pip install uv`), and a
@@ -26,7 +24,7 @@ network connection (the run streams slices of five chromosomes from the EBI mirr
 so give it 3-5 minutes depending on your link).
 
 ```bash
-git clone https://github.com/seshadri-kamini/popgen-pipeline.git
+git clone https://github.com/seshu-7/popgen-pipeline.git
 cd popgen-pipeline
 make setup     # uv sync --frozen: builds the locked environment
 make run       # ingest -> validate -> process -> analyze
