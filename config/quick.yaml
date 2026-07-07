@@ -1,0 +1,43 @@
+# Fast single-chromosome config for a quick demo (~1 min). Lower accuracy than the
+# default 5-chromosome config.yaml, but good enough to see the pipeline work end to end.
+#   popgen run --config config/quick.yaml
+
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: data/artifacts
+  fixtures_dir: data/fixtures
+
+data:
+  genome_build: GRCh37
+  release: "20130502"
+  panel_url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel"
+  panel_filename: integrated_call_samples_v3.20130502.ALL.panel
+  regions:
+    - chrom: "22"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr22.phase3.20130502.vcf.gz
+      start: 1
+      end: 51244237
+  max_variants: 10000
+
+process:
+  chunk_size: 1000
+  maf_threshold: 0.05
+  max_missingness: 0.02
+
+analyze:
+  n_components: 60
+  test_size: 0.25
+  classifier:
+    C: 1.0
+    max_iter: 3000
+
+serve:
+  host: 127.0.0.1
+  port: 8000
+
+compute:
+  n_workers: 4
