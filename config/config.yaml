@@ -1,0 +1,76 @@
+# =============================================================================
+# THE single config that reproduces the whole run.
+#
+#   popgen run --config config/config.yaml
+#
+# Every tunable lives here — paths, seeds, source URLs, genomic region, filters,
+# model hyperparameters, worker counts. Nothing is hard-coded in the package.
+# =============================================================================
+
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: data/artifacts
+  fixtures_dir: data/fixtures
+
+data:
+  # Provenance is pinned so the download is byte-reproducible.
+  genome_build: GRCh37          # 1000 Genomes Phase 3 is on GRCh37/hg19
+  release: "20130502"           # Phase 3 integrated call set release
+  panel_url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel"
+  panel_filename: integrated_call_samples_v3.20130502.ALL.panel
+
+  # Bounded, position-sorted slices of five chromosomes. Each VCF is streamed and
+  # parsing stops early once `max_variants` records are collected, so we never
+  # download the full multi-hundred-MB files. Pooling independent (unlinked) SNPs
+  # across chromosomes is what lifts held-out accuracy to ~0.93 vs ~0.85 for a
+  # single region. Add or remove entries to trade runtime for accuracy.
+  regions:
+    - chrom: "1"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr1.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr1.phase3.20130502.vcf.gz
+      start: 1
+      end: 249250621            # chr1 length (GRCh37)
+    - chrom: "6"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr6.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr6.phase3.20130502.vcf.gz
+      start: 1
+      end: 171115067            # chr6 length (GRCh37)
+    - chrom: "8"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr8.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr8.phase3.20130502.vcf.gz
+      start: 1
+      end: 146364022            # chr8 length (GRCh37)
+    - chrom: "14"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr14.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr14.phase3.20130502.vcf.gz
+      start: 1
+      end: 107349540            # chr14 length (GRCh37)
+    - chrom: "22"
+      url: "http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz"
+      filename: ALL.chr22.phase3.20130502.vcf.gz
+      start: 1
+      end: 51244237            # chr22 length (GRCh37)
+
+  max_variants: 10000           # per-region cap; 5 regions -> ~50k variants scanned
+
+process:
+  chunk_size: 1000             # variants per Dask partition / parquet part
+  maf_threshold: 0.05          # keep common variants (MAF >= 5%) for population PCA
+  max_missingness: 0.02        # drop variants missing in > 2% of samples
+
+analyze:
+  n_components: 100            # PCA components fed to the classifier
+  test_size: 0.25             # stratified held-out fraction
+  classifier:
+    C: 1.0
+    max_iter: 3000
+
+serve:
+  host: 127.0.0.1
+  port: 8000
+
+compute:
+  n_workers: 4                 # Dask threads for the out-of-core scan
