@@ -1,0 +1,59 @@
+# Snakemake DAG for the popgen pipeline.
+#
+# Snakemake is the bioinformatics-native orchestrator: each rule declares its
+# input/output files, and Snakemake builds the dependency graph, runs only what is
+# stale, and can fan rules out across cores/cluster nodes. Every rule shells out to
+# the same `popgen` CLI subcommand that the package exposes, so the DAG and the
+# one-shot `popgen run` command execute identical code.
+#
+# Dry-run (show the DAG without executing):   snakemake -s workflow/Snakefile -n
+# Execute with 4 cores:                        snakemake -s workflow/Snakefile --cores 4
+# Render the DAG image:                        snakemake -s workflow/Snakefile --dag | dot -Tsvg > docs/dag.svg
+
+configfile: "config/config.yaml"
+
+CONFIG = "config/config.yaml"
+PROCESSED = config["paths"]["processed_dir"]
+ARTIFACTS = config["paths"]["artifacts_dir"]
+
+
+rule all:
+    input:
+        f"{ARTIFACTS}/metrics.json",
+        f"{ARTIFACTS}/model.joblib",
+
+
+rule ingest:
+    output:
+        f"{PROCESSED}/samples.json",
+    shell:
+        "popgen ingest --config {CONFIG}"
+
+
+rule validate:
+    input:
+        f"{PROCESSED}/samples.json",
+    output:
+        touch(f"{PROCESSED}/.validated"),
+    shell:
+        "popgen validate --config {CONFIG}"
+
+
+rule process:
+    input:
+        f"{PROCESSED}/.validated",
+    output:
+        f"{PROCESSED}/feature_matrix.parquet",
+        f"{PROCESSED}/variant_stats.parquet",
+    shell:
+        "popgen process --config {CONFIG}"
+
+
+rule analyze:
+    input:
+        f"{PROCESSED}/feature_matrix.parquet",
+    output:
+        f"{ARTIFACTS}/model.joblib",
+        f"{ARTIFACTS}/metrics.json",
+    shell:
+        "popgen analyze --config {CONFIG}"
